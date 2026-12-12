@@ -40,7 +40,7 @@ async function readFrames(res, count) {
 }
 
 before(async () => {
-  server = createRelay({ token: TOKEN, viewerDir });
+  server = createRelay({ token: TOKEN, viewerDir, allowedOrigins: ["https://app.example"] });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   url = `http://127.0.0.1:${server.address().port}`;
 });
@@ -115,4 +115,20 @@ test("serves only the viewer files", async () => {
   assert.equal((await fetch(`${url}/../server.mjs`)).status, 404);
   assert.equal((await fetch(`${url}/package.json`)).status, 404);
   assert.equal((await fetch(`${url}/event`, { method: "PUT" })).status, 405);
+});
+
+test("allows listed origins to read, with the private network header", async () => {
+  const ok = await fetch(`${url}/projects`, { headers: { Origin: "https://app.example" } });
+  assert.equal(ok.headers.get("access-control-allow-origin"), "https://app.example");
+  assert.equal(ok.headers.get("access-control-allow-private-network"), "true");
+  const pre = await fetch(`${url}/stream`, { method: "OPTIONS", headers: { Origin: "https://app.example", "Access-Control-Request-Private-Network": "true" } });
+  assert.equal(pre.status, 204);
+  assert.equal(pre.headers.get("access-control-allow-methods"), "GET");
+});
+
+test("gives no CORS headers to other origins", async () => {
+  const res = await fetch(`${url}/projects`, { headers: { Origin: "https://evil.example" } });
+  assert.equal(res.headers.get("access-control-allow-origin"), null);
+  const pre = await fetch(`${url}/event`, { method: "OPTIONS", headers: { Origin: "https://evil.example" } });
+  assert.equal(pre.headers.get("access-control-allow-origin"), null);
 });

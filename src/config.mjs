@@ -7,6 +7,11 @@ import { randomBytes } from "node:crypto";
 export const CONFIG_DIR = join(homedir(), ".viz-live");
 export const TOKEN_FILE = join(CONFIG_DIR, "token");
 export const DEFAULT_PORT = 4545;
+/** Web origins that may read the stream: the hosted Visualize-it app and local dev servers. */
+export const DEFAULT_ORIGINS = ["https://visualize-it-ebon.vercel.app", "http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5173"];
+export const allowedOrigins = () => (process.env.VIZ_LIVE_ORIGINS
+  ? process.env.VIZ_LIVE_ORIGINS.split(",").map((o) => o.trim()).filter(Boolean)
+  : DEFAULT_ORIGINS);
 export const relayUrl = () => process.env.VIZ_LIVE_URL || `http://127.0.0.1:${process.env.VIZ_LIVE_PORT || DEFAULT_PORT}`;
 
 /** Reads the token. If createIfMissing is true and no token exists, makes a random one. */

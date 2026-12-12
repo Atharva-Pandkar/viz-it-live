@@ -16,8 +16,8 @@ const SECURITY_HEADERS = {
   "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'",
 };
 
-const sendJson = (res, status, body) => {
-  res.writeHead(status, { "Content-Type": "application/json", ...SECURITY_HEADERS });
+const sendJson = (res, status, body, extra = {}) => {
+  res.writeHead(status, { "Content-Type": "application/json", ...SECURITY_HEADERS, ...extra });
   res.end(JSON.stringify(body));
 };
 
@@ -76,7 +76,19 @@ function createRateLimiter() {
   };
 }
 
-export function createRelay({ token, viewerDir }) {
+/** CORS headers for read-only routes. Only listed origins may read the stream from their own pages. */
+function corsHeaders(req, allowedOrigins) {
+  const origin = req.headers.origin;
+  if (!origin || !allowedOrigins.includes(origin)) return {};
+  return {
+    "Access-Control-Allow-Origin": origin,
+    Vary: "Origin",
+    "Access-Control-Allow-Methods": "GET",
+    "Access-Control-Allow-Private-Network": "true",
+  };
+}
+
+export function createRelay({ token, viewerDir, allowedOrigins = [] }) {
   if (!token || token.length < 16) throw new Error("relay token must have at least 16 characters");
   const store = createStore();
   const allowEvent = createRateLimiter();
@@ -109,7 +121,10 @@ export function createRelay({ token, viewerDir }) {
 
   function handleStream(req, res, url) {
     const project = url.searchParams.get("project") || "";
-    res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive", ...SECURITY_HEADERS });
+    res.writeHead(200, {
+      "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive",
+      ...SECURITY_HEADERS, ...corsHeaders(req, allowedOrigins),
+    });
     res.write(`event: snapshot\ndata: ${JSON.stringify({ project, files: store.snapshot(project) })}\n\n`);
     const client = { project, res };
     clients = new Set(clients).add(client);
@@ -137,8 +152,12 @@ export function createRelay({ token, viewerDir }) {
     const route = `${req.method} ${url.pathname}`;
     if (route === "POST /event") return void handleEvent(req, res);
     if (route === "POST /reset") return handleReset(req, res, url);
+    if (req.method === "OPTIONS") {
+      res.writeHead(204, corsHeaders(req, allowedOrigins));
+      return res.end();
+    }
     if (route === "GET /stream") return handleStream(req, res, url);
-    if (route === "GET /projects") return sendJson(res, 200, { ok: true, projects: store.list() });
+    if (route === "GET /projects") return sendJson(res, 200, { ok: true, projects: store.list() }, corsHeaders(req, allowedOrigins));
     if (req.method === "GET") return void handleStatic(res, url.pathname);
     return sendJson(res, 405, { ok: false, error: "method not allowed" });
   });

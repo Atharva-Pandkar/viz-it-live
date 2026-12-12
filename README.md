@@ -14,7 +14,29 @@ coding agent ──(hook: names + imports only)──▶ relay (127.0.0.1:4545) 
 
 Code never leaves your machine. Only file paths, symbol names and import targets go to the relay.
 
-## Start
+## Install as a Claude Code plugin
+
+Run this command in Claude Code (version 2.1.275 or later):
+
+```
+/plugin install viz-it-live --marketplace Atharva-Pandkar/viz-it-live
+```
+
+For older versions, run these two commands:
+
+```
+/plugin marketplace add Atharva-Pandkar/viz-it-live
+/plugin install viz-it-live@viz-it-live
+```
+
+Then run `/viz-it-live:viz-live`, or ask Claude to "start Viz-it Live". The skill starts the relay and gives you two viewer links:
+
+- The local viewer: http://127.0.0.1:4545
+- The Visualize-it viewer: https://visualize-it-ebon.vercel.app/live.html
+
+The plugin adds the hook for you. You do not need the next sections.
+
+## Start without the plugin
 
 1. Start the relay and the viewer:
    ```
@@ -24,7 +46,7 @@ Code never leaves your machine. Only file paths, symbol names and import targets
 2. Open http://127.0.0.1:4545.
 3. To see a demo without an agent, run `npm run demo` in a second terminal.
 
-## Connect Claude Code
+## Connect Claude Code without the plugin
 
 Add this hook to `.claude/settings.json` in the project that the agent works on, or to `~/.claude/settings.json` for all projects. Use the absolute path of this repository.
 
@@ -77,11 +99,13 @@ The extractor uses regular expressions, not a full parser. It can miss a symbol 
 | `VIZ_LIVE_HOST` | `127.0.0.1` | Relay host |
 | `VIZ_LIVE_URL` | `http://127.0.0.1:4545` | Relay URL that the hook uses |
 | `VIZ_LIVE_TOKEN` | contents of `~/.viz-live/token` | Token for POST requests |
+| `VIZ_LIVE_ORIGINS` | Visualize-it and localhost dev servers | Comma-separated web origins that can read the stream |
 | `VIZ_LIVE_AGENT` | `claude` | Agent name in the activity feed |
 
 ## Security
 
 - The relay listens on 127.0.0.1 only.
+- Only the origins in `VIZ_LIVE_ORIGINS` can read the stream from a web page. The default list holds the Visualize-it site and common local dev servers.
 - POST `/event` and POST `/reset` need the bearer token.
 - The relay accepts only identifiers, relative paths and known kinds. It rejects bodies over 64 KB and more than 500 events in 10 seconds.
 - The relay keeps state in memory only. A restart clears it.

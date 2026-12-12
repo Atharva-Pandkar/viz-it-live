@@ -1,0 +1,16 @@
+{
+  "name": "viz-it-live",
+  "owner": { "name": "Atharva-Pandkar", "url": "https://github.com/Atharva-Pandkar" },
+  "metadata": {
+    "description": "Marketplace for the Viz-it Live plugin. The plugin lives in this same repository."
+  },
+  "plugins": [
+    {
+      "name": "viz-it-live",
+      "source": "./",
+      "description": "Live graph of the files, components and connections that your coding agent writes. Names only, never code.",
+      "category": "development",
+      "keywords": ["visualization", "live", "architecture", "components"]
+    }
+  ]
+}

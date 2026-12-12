@@ -1,0 +1,10 @@
+{
+  "name": "viz-it-live",
+  "version": "0.2.0",
+  "description": "Watch your coding agent build: files, components and connections appear on a live graph as Claude writes them. Only names leave your machine, never code.",
+  "author": { "name": "Atharva-Pandkar", "url": "https://github.com/Atharva-Pandkar" },
+  "homepage": "https://visualize-it-ebon.vercel.app/live.html",
+  "repository": "https://github.com/Atharva-Pandkar/viz-it-live",
+  "license": "MIT",
+  "keywords": ["visualization", "live", "architecture", "components", "graph", "hooks"]
+}

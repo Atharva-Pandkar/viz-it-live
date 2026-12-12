@@ -1,0 +1,13 @@
+{
+  "description": "Send an outline (names and imports only) of each file that Claude writes to the local Viz-it Live relay.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hook/viz-hook.mjs\"", "timeout": 5 }
+        ]
+      }
+    ]
+  }
+}

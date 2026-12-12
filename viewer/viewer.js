@@ -18,6 +18,9 @@ const KIND_COLOR = {
   import: color("file"),
 };
 
+/* An embedding page can point the viewer at a relay on another origin with <html data-relay="...">. */
+const RELAY = (document.documentElement.dataset.relay || "").replace(/\/$/, "");
+
 const $ = (id) => document.getElementById(id);
 const canvas = $("canvas");
 const ctx = canvas.getContext("2d");
@@ -33,7 +36,7 @@ function connect(project) {
   $("activity").replaceChildren();
   state.project = project;
   if (!project) return;
-  const source = new EventSource(`/stream?project=${encodeURIComponent(project)}`);
+  const source = new EventSource(`${RELAY}/stream?project=${encodeURIComponent(project)}`);
   source.addEventListener("snapshot", (e) => replaySnapshot(JSON.parse(e.data).files));
   source.addEventListener("change", (e) => applyChange(JSON.parse(e.data)));
   source.addEventListener("reset", () => connect(project));
@@ -54,7 +57,8 @@ function applyChange(event) {
 
 async function pollProjects() {
   try {
-    const { projects } = await (await fetch("/projects")).json();
+    const { projects } = await (await fetch(`${RELAY}/projects`)).json();
+    document.body.classList.remove("relay-down");
     const select = $("project");
     const current = state.project || projects[0]?.project || "";
     const options = projects.map((p) => new Option(`${p.project} (${p.files})`, p.project));
@@ -64,6 +68,7 @@ async function pollProjects() {
     if (current !== state.project) connect(current);
   } catch {
     $("status-dot").classList.remove("on");
+    document.body.classList.add("relay-down");
   }
 }
 
@@ -77,7 +82,7 @@ function addFeed(item, ts) {
   dot.style.background = item.verb === "removed" ? "#ef4444" : KIND_COLOR[item.kind] || color("muted");
   const what = document.createElement("span");
   what.className = "what";
-  const kindWord = item.kind === "import" ? "" : `${item.kind} `;
+  const kindWord = item.kind === "import" || item.verb === "loaded" ? "" : `${item.kind} `;
   what.append(`${VERB_TEXT[item.verb] || item.verb} ${kindWord}`);
   const strong = document.createElement("b");
   strong.textContent = item.name;

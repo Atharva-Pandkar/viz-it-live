@@ -8,7 +8,7 @@
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
 body { display: grid; grid-template-columns: 1fr 320px; grid-template-rows: 52px 1fr; overflow: hidden; }
 .bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; padding: 0 18px; border-bottom: 1px solid var(--line); background: var(--panel); }
-.brand { font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.brand { font-size: 15px; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
 .brand b { color: var(--accent); }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
 .dot.on { background: var(--accent); box-shadow: 0 0 0 4px rgba(62, 207, 142, .18); animation: breathe 2s infinite; }
