@@ -9,7 +9,7 @@ import { sanitizeEvent, LIMITS } from "./validate.mjs";
 const HEARTBEAT_MS = 15000;
 const RATE_WINDOW_MS = 10000;
 const RATE_MAX_EVENTS = 500;
-const STATIC_FILES = { "/": "index.html", "/viewer.js": "viewer.js", "/viewer.css": "viewer.css", "/graph.js": "graph.js" };
+const STATIC_FILES = { "/": "index.html", "/viewer.js": "viewer.js", "/viewer.css": "viewer.css", "/graph.js": "graph.js", "/live-viewer.js": "live-viewer.js" };
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8" };
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",

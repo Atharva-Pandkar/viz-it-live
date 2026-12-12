@@ -8,22 +8,22 @@
 </head>
 <body>
   <header class="bar">
-    <div class="brand"><span class="dot" id="status-dot"></span>Viz-it <b>Live</b></div>
+    <div class="brand"><span class="dot" id="status-dot" data-live="status"></span>Viz-it <b>Live</b></div>
     <label class="field">Project
-      <select id="project"><option value="">Waiting for an agent…</option></select>
+      <select id="project" data-live="project"><option value="">Waiting for an agent…</option></select>
     </label>
-    <div class="stats" id="stats" aria-live="polite"></div>
+    <div class="stats" id="stats" data-live="stats" aria-live="polite"></div>
     <div class="spacer"></div>
-    <label class="toggle"><input type="checkbox" id="show-packages" checked> Packages</label>
-    <button type="button" id="fit">Follow</button>
+    <label class="toggle"><input type="checkbox" id="show-packages" data-live="packages" checked> Packages</label>
+    <button type="button" id="fit" data-live="follow">Follow</button>
   </header>
   <main class="stage">
-    <canvas id="canvas" aria-label="Live graph of files, components and connections"></canvas>
-    <div class="empty" id="empty">
+    <canvas id="canvas" data-live="canvas" aria-label="Live graph of files, components and connections"></canvas>
+    <div class="empty" id="empty" data-live="empty">
       <h2>No activity yet</h2>
       <p>Start a coding agent with the Viz-it Live hook. Files, components and connections show up here as the agent writes them. Code never leaves your machine.</p>
     </div>
-    <div class="tooltip" id="tooltip" hidden></div>
+    <div class="tooltip" id="tooltip" data-live="tooltip" hidden></div>
     <ul class="legend" aria-label="Legend">
       <li><i class="k-file"></i>File</li>
       <li><i class="k-component"></i>Component</li>
@@ -35,7 +35,7 @@
   </main>
   <aside class="feed">
     <h2>Activity</h2>
-    <ol id="activity"></ol>
+    <ol id="activity" data-live="activity"></ol>
   </aside>
   <script type="module" src="/viewer.js"></script>
 </body>
