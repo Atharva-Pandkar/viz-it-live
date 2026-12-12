@@ -8,6 +8,7 @@
   "scripts": {
     "start": "node plugin/scripts/server.mjs",
     "demo": "node demo/simulate.mjs",
+    "record": "node demo/record.mjs demo/recording.json",
     "test": "node --test --experimental-test-coverage \"test/**/*.test.mjs\""
   }
 }

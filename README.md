@@ -14,6 +14,8 @@ coding agent ──(hook: names + imports only)──▶ relay (127.0.0.1:4545) 
 
 Code never leaves your machine. Only file paths, symbol names and import targets go to the relay.
 
+To show the plugin to other people, see [DEMO.md](DEMO.md).
+
 ## Install as a Claude Code plugin
 
 Run this command in Claude Code (version 2.1.275 or later):
