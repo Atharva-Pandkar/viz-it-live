@@ -35,7 +35,7 @@ const progress = (born, ms) => (REDUCED_MOTION ? 1 : Math.min(1, (performance.no
 const alphaOf = (n) => (n.dying ? Math.max(0, 1 - (performance.now() - n.dying) / FADE_MS) : 1);
 
 export function mountLiveViewer(root, { relay = "" } = {}) {
-  const RELAY = relay.replace(/\/$/, "");
+  let RELAY = relay.replace(/\/$/, "");
   const el = (name) => root.querySelector(`[data-live="${name}"]`);
   const canvas = el("canvas");
   const ctx = canvas.getContext("2d");
@@ -358,5 +358,14 @@ export function mountLiveViewer(root, { relay = "" } = {}) {
     setOnline(false);
   }
 
-  return { start, stop };
+  /** Points the viewer at another relay. Restarts it when it is running. */
+  function setRelay(url) {
+    const wasRunning = state.running;
+    stop();
+    connect("");
+    RELAY = url.replace(/\/$/, "");
+    if (wasRunning) start();
+  }
+
+  return { start, stop, setRelay };
 }
