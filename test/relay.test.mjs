@@ -2,16 +2,15 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createRelay } from "../src/relay.mjs";
+import { createRelay } from "../plugin/src/relay.mjs";
 
-const TOKEN = "test-token-0123456789abcdef";
-const viewerDir = join(dirname(fileURLToPath(import.meta.url)), "..", "viewer");
+const viewerDir = join(dirname(fileURLToPath(import.meta.url)), "..", "plugin", "viewer");
 let server;
 let url;
 
-const post = (path, body, token = TOKEN) => fetch(`${url}${path}`, {
+const post = (path, body, headers = {}) => fetch(`${url}${path}`, {
   method: "POST",
-  headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+  headers: { "Content-Type": "application/json", ...headers },
   body: typeof body === "string" ? body : JSON.stringify(body),
 });
 const event = (path, extra = {}) => ({ project: "demo", path, op: "upsert", lang: "ts", components: [{ name: "App", kind: "component" }], imports: [], ...extra });
@@ -40,19 +39,16 @@ async function readFrames(res, count) {
 }
 
 before(async () => {
-  server = createRelay({ token: TOKEN, viewerDir, allowedOrigins: ["https://app.example"] });
+  server = createRelay({ viewerDir, allowedOrigins: ["https://app.example"] });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   url = `http://127.0.0.1:${server.address().port}`;
 });
 after(() => { server.closeAllConnections(); server.close(); });
 
-test("refuses a short token", () => {
-  assert.throws(() => createRelay({ token: "short", viewerDir }), /16 characters/);
-});
-
-test("rejects events without the right token", async () => {
-  assert.equal((await post("/event", event("a.ts"), "wrong-token-0123456789ab")).status, 401);
-  assert.equal((await post("/event", event("a.ts"), "")).status, 401);
+test("rejects writes from web pages and non-JSON bodies", async () => {
+  assert.equal((await post("/event", event("a.ts"), { Origin: "https://app.example" })).status, 403);
+  assert.equal((await post("/event", event("a.ts"), { Origin: "null" })).status, 403);
+  assert.equal((await post("/event", JSON.stringify(event("a.ts")), { "Content-Type": "text/plain" })).status, 403);
 });
 
 test("rejects bad JSON and bad events", async () => {
@@ -99,9 +95,9 @@ test("other projects do not leak into a stream", async () => {
   assert.equal(frames[1].data.path, "y.ts");
 });
 
-test("reset clears a project and needs the token", async () => {
+test("reset clears a project and refuses web pages", async () => {
   await post("/event", event("z.ts", { project: "wipe" }));
-  assert.equal((await post("/reset?project=wipe", "", "bad-token-0123456789abcd")).status, 401);
+  assert.equal((await post("/reset?project=wipe", "", { Origin: "https://evil.example" })).status, 403);
   assert.equal((await post("/reset?project=wipe", "")).status, 200);
   const list = await (await fetch(`${url}/projects`)).json();
   assert.equal(list.projects.some((p) => p.project === "wipe"), false);

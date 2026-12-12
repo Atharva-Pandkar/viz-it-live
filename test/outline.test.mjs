@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { outlineSource, resolveImport, langOf } from "../src/outline.mjs";
+import { outlineSource, resolveImport, langOf } from "../plugin/src/outline.mjs";
 
 const names = (o) => o.components.map((c) => `${c.kind}:${c.name}`);
 

@@ -42,7 +42,6 @@ The plugin adds the hook for you. You do not need the next sections.
    ```
    npm start
    ```
-   The first start makes a random token in `~/.viz-live/token`. The hook reads the token from that file.
 2. Open http://127.0.0.1:4545.
 3. To see a demo without an agent, run `npm run demo` in a second terminal.
 
@@ -56,7 +55,7 @@ Add this hook to `.claude/settings.json` in the project that the agent works on,
     "PostToolUse": [
       {
         "matcher": "Write|Edit|MultiEdit|NotebookEdit",
-        "hooks": [{ "type": "command", "command": "node D:/Viz-it-live/hook/viz-hook.mjs" }]
+        "hooks": [{ "type": "command", "command": "node", "args": ["D:/Viz-it-live/plugin/scripts/viz-hook.mjs"] }]
       }
     ]
   }
@@ -70,14 +69,22 @@ The hook always exits with code 0. If the relay is not running, the agent contin
 Any agent or file watcher can send one file:
 
 ```
-node hook/viz-hook.mjs --file src/App.tsx --agent codex
+node plugin/scripts/viz-hook.mjs --file src/App.tsx --agent codex
 ```
 
 To show a project that already exists before the agent starts, send all of its files once:
 
 ```
-node hook/viz-hook.mjs --scan path/to/project
+node plugin/scripts/viz-hook.mjs --scan path/to/project
 ```
+
+## Repository layout
+
+| Folder | What it holds |
+|---|---|
+| `plugin/` | The Claude Code plugin: manifest, hook, skill, scripts, relay and viewer. This folder is what the plugin directory checks. |
+| `.claude-plugin/marketplace.json` | The marketplace that lists the plugin in `plugin/`. |
+| `test/`, `demo/` | Tests and the demo agent. They are not part of the plugin. |
 
 ## Languages
 
@@ -96,9 +103,6 @@ The extractor uses regular expressions, not a full parser. It can miss a symbol 
 | Variable | Default | Use |
 |---|---|---|
 | `VIZ_LIVE_PORT` | `4545` | Relay port |
-| `VIZ_LIVE_HOST` | `127.0.0.1` | Relay host |
-| `VIZ_LIVE_URL` | `http://127.0.0.1:4545` | Relay URL that the hook uses |
-| `VIZ_LIVE_TOKEN` | contents of `~/.viz-live/token` | Token for POST requests |
 | `VIZ_LIVE_ORIGINS` | Visualize-it and localhost dev servers | Comma-separated web origins that can read the stream |
 | `VIZ_LIVE_AGENT` | `claude` | Agent name in the activity feed |
 
@@ -106,7 +110,8 @@ The extractor uses regular expressions, not a full parser. It can miss a symbol 
 
 - The relay listens on 127.0.0.1 only.
 - Only the origins in `VIZ_LIVE_ORIGINS` can read the stream from a web page. The default list holds the Visualize-it site and common local dev servers.
-- POST `/event` and POST `/reset` need the bearer token.
+- POST `/event` and POST `/reset` accept only local agents. The relay refuses a request that has an `Origin` header (every web page sends one) or that is not `application/json`. A web page cannot send `application/json` to another origin without a preflight, and the relay never allows a preflight for POST.
+- No token or other credential is stored on disk.
 - The relay accepts only identifiers, relative paths and known kinds. It rejects bodies over 64 KB and more than 500 events in 10 seconds.
 - The relay keeps state in memory only. A restart clears it.
 

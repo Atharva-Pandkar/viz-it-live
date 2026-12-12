@@ -3,7 +3,6 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { join, extname } from "node:path";
-import { timingSafeEqual } from "node:crypto";
 import { sanitizeEvent, LIMITS } from "./validate.mjs";
 
 const HEARTBEAT_MS = 15000;
@@ -21,10 +20,10 @@ const sendJson = (res, status, body, extra = {}) => {
   res.end(JSON.stringify(body));
 };
 
-function tokenMatches(header, token) {
-  const given = Buffer.from(String(header || "").replace(/^Bearer\s+/i, ""));
-  const want = Buffer.from(token);
-  return given.length === want.length && timingSafeEqual(given, want);
+/** Writes come from local agents only. A web page always sends an Origin header, and it cannot send
+    application/json to another origin without a preflight, which the relay never allows for POST. */
+function isLocalAgentRequest(req) {
+  return !req.headers.origin && /^application\/json\b/i.test(req.headers["content-type"] || "");
 }
 
 function readBody(req) {
@@ -88,8 +87,7 @@ function corsHeaders(req, allowedOrigins) {
   };
 }
 
-export function createRelay({ token, viewerDir, allowedOrigins = [] }) {
-  if (!token || token.length < 16) throw new Error("relay token must have at least 16 characters");
+export function createRelay({ viewerDir, allowedOrigins = [] }) {
   const store = createStore();
   const allowEvent = createRateLimiter();
   let clients = new Set();
@@ -100,7 +98,7 @@ export function createRelay({ token, viewerDir, allowedOrigins = [] }) {
   };
 
   async function handleEvent(req, res) {
-    if (!tokenMatches(req.headers.authorization, token)) return sendJson(res, 401, { ok: false, error: "bad token" });
+    if (!isLocalAgentRequest(req)) return sendJson(res, 403, { ok: false, error: "local agents only" });
     if (!allowEvent()) return sendJson(res, 429, { ok: false, error: "too many events" });
     let raw;
     try { raw = JSON.parse(await readBody(req)); } catch (err) { return sendJson(res, 400, { ok: false, error: err.message }); }
@@ -112,7 +110,7 @@ export function createRelay({ token, viewerDir, allowedOrigins = [] }) {
   }
 
   function handleReset(req, res, url) {
-    if (!tokenMatches(req.headers.authorization, token)) return sendJson(res, 401, { ok: false, error: "bad token" });
+    if (!isLocalAgentRequest(req)) return sendJson(res, 403, { ok: false, error: "local agents only" });
     const project = url.searchParams.get("project") || "";
     store.reset(project);
     broadcast(project, "reset", { project });

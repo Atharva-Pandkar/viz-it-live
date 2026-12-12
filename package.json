@@ -1,12 +1,12 @@
 {
   "name": "viz-it-live",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Watch coding agents build components and connections live. Sends names only, never code.",
   "type": "module",
   "private": true,
   "engines": { "node": ">=20" },
   "scripts": {
-    "start": "node server.mjs",
+    "start": "node plugin/scripts/server.mjs",
     "demo": "node demo/simulate.mjs",
     "test": "node --test --experimental-test-coverage \"test/**/*.test.mjs\""
   }

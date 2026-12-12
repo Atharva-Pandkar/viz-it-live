@@ -1,11 +1,10 @@
-#!/usr/bin/env node
 /* Demo: plays a small agent that writes a React app file by file into .demo-app,
    and sends each file to the relay, as the Claude Code hook does. */
 import { mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildEvent, sendEvent } from "../src/emit.mjs";
-import { loadToken, relayUrl } from "../src/config.mjs";
+import { buildEvent, sendEvent } from "../plugin/src/emit.mjs";
+import { relayUrl } from "../plugin/src/config.mjs";
 
 const STEP_MS = Number(process.env.DEMO_STEP_MS || 1400);
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", ".demo-app");
@@ -28,11 +27,9 @@ const STEPS = [
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
-  const token = loadToken();
-  if (!token) throw new Error("no token: start the relay first with npm start");
-  const transport = { url: relayUrl(), token };
+  const transport = { url: relayUrl() };
   rmSync(root, { recursive: true, force: true });
-  await fetch(`${transport.url}/reset?project=.demo-app`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+  await fetch(`${transport.url}/reset?project=.demo-app`, { method: "POST", headers: { "Content-Type": "application/json" } });
   for (const [rel, body] of STEPS) {
     const abs = join(root, rel);
     mkdirSync(dirname(abs), { recursive: true });

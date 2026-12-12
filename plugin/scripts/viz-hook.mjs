@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /* Viz-it Live sender.
    - As a Claude Code PostToolUse hook: reads the hook JSON on stdin.
    - node viz-hook.mjs --file <path> [--agent name]: for any other coding agent or a file watcher.
@@ -6,7 +5,7 @@
    It sends names and imports only, never code. It always exits 0 so it never blocks the agent. */
 import { resolve } from "node:path";
 import { buildEvent, sendEvent, findProjectRoot, listCodeFiles } from "../src/emit.mjs";
-import { loadToken, relayUrl } from "../src/config.mjs";
+import { relayUrl } from "../src/config.mjs";
 
 const EDIT_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
 
@@ -28,9 +27,7 @@ async function sendFile(filePath, { cwd, agent, transport }) {
 }
 
 async function main() {
-  const token = loadToken();
-  if (!token) return;
-  const transport = { url: relayUrl(), token };
+  const transport = { url: relayUrl() };
   const agent = argValue("--agent") || process.env.VIZ_LIVE_AGENT || "claude";
 
   const scanDir = argValue("--scan");

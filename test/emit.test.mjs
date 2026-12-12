@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, basename } from "node:path";
-import { buildEvent, findProjectRoot, listCodeFiles, sendEvent } from "../src/emit.mjs";
+import { buildEvent, findProjectRoot, listCodeFiles, sendEvent } from "../plugin/src/emit.mjs";
 
 let root;
 before(() => {
@@ -46,6 +46,6 @@ test("lists code files and skips node_modules", () => {
 });
 
 test("sendEvent never throws when the relay is down", async () => {
-  const r = await sendEvent({ project: "p" }, { url: "http://127.0.0.1:1", token: "x" });
+  const r = await sendEvent({ project: "p" }, { url: "http://127.0.0.1:1" });
   assert.equal(r.ok, false);
 });

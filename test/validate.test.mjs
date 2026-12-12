@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sanitizeEvent, LIMITS } from "../src/validate.mjs";
+import { sanitizeEvent, LIMITS } from "../plugin/src/validate.mjs";
 
 const base = { project: "my-app", path: "src/App.tsx", op: "upsert", lang: "ts", components: [{ name: "App", kind: "component" }], imports: [{ target: "react", external: true }] };
 

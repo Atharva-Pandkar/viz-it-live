@@ -1,14 +1,13 @@
-#!/usr/bin/env node
 /* Starts the relay in the background if it is not running, and can send a project once.
    node bin/start.mjs [--scan <folder>] [--stop] */
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CONFIG_DIR, loadToken, relayUrl } from "../src/config.mjs";
+import { STATE_DIR, relayUrl } from "../src/config.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const PID_FILE = join(CONFIG_DIR, "relay.pid");
+const PID_FILE = join(STATE_DIR, "relay.pid");
 const WAIT_STEPS = 20;
 const WAIT_MS = 150;
 const HOSTED_VIEWER = "https://visualize-it-ebon.vercel.app/live.html";
@@ -37,9 +36,8 @@ function stop() {
 
 async function start() {
   if (await isRunning()) return "The relay is already running.";
-  loadToken({ createIfMissing: true });
-  mkdirSync(CONFIG_DIR, { recursive: true });
-  const child = spawn(process.execPath, [join(ROOT, "server.mjs")], { detached: true, stdio: "ignore", windowsHide: true });
+  mkdirSync(STATE_DIR, { recursive: true });
+  const child = spawn(process.execPath, [join(ROOT, "scripts", "server.mjs")], { detached: true, stdio: "ignore", windowsHide: true });
   child.unref();
   writeFileSync(PID_FILE, String(child.pid));
   for (let i = 0; i < WAIT_STEPS; i += 1) {
@@ -57,7 +55,7 @@ async function main() {
   process.stdout.write(`${await start()}\n`);
   const scanDir = argValue("--scan");
   if (scanDir) {
-    const hook = spawn(process.execPath, [join(ROOT, "hook", "viz-hook.mjs"), "--scan", resolve(scanDir)], { stdio: "inherit" });
+    const hook = spawn(process.execPath, [join(ROOT, "scripts", "viz-hook.mjs"), "--scan", resolve(scanDir)], { stdio: "inherit" });
     await new Promise((r) => hook.on("close", r));
   }
   process.stdout.write(`Local viewer: ${relayUrl()}\nVisualize-it viewer: ${HOSTED_VIEWER}\n`);

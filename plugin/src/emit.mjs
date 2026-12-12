@@ -36,11 +36,11 @@ export function buildEvent(absPath, { root, agent = "agent" }) {
 }
 
 /** Sends one event. Never throws: a missing relay must not stop the agent. */
-export async function sendEvent(event, { url, token }) {
+export async function sendEvent(event, { url }) {
   try {
     const res = await fetch(`${url}/event`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(event),
       signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
     });

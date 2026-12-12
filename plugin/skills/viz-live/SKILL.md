@@ -11,7 +11,7 @@ Viz-it Live draws a graph of the project while you write code. The plugin hook r
 
 1. Run this command. Replace `<project>` with the absolute path of the project root:
    ```
-   node "${CLAUDE_SKILL_DIR}/../../bin/start.mjs" --scan "<project>"
+   node "${CLAUDE_SKILL_DIR}/../../scripts/start.mjs" --scan "<project>"
    ```
    The command starts the relay in the background if it is not running. Then it sends an outline of each code file in the project once, so the graph starts complete.
 2. Give the user the two viewer links from the output:
@@ -25,7 +25,7 @@ If the user wants an empty graph that fills up as you build, leave out `--scan`.
 
 Run:
 ```
-node "${CLAUDE_SKILL_DIR}/../../bin/start.mjs" --stop
+node "${CLAUDE_SKILL_DIR}/../../scripts/start.mjs" --stop
 ```
 
 ## Problems
